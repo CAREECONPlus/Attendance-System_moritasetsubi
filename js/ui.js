@@ -284,19 +284,21 @@
   }
 
   // ---------- パスワードの表示／非表示 ----------
-  function bindPasswordToggles(root) {
-    (root || document).querySelectorAll('.ui-pw-toggle[data-for]').forEach((btn) => {
-      if (btn.dataset.uiBound) return;
-      btn.dataset.uiBound = '1';
-      btn.addEventListener('click', () => {
-        const input = document.getElementById(btn.dataset.for);
-        if (!input) return;
-        const show = input.type === 'password';
-        input.type = show ? 'text' : 'password';
-        btn.setAttribute('aria-pressed', show ? 'true' : 'false');
-        btn.setAttribute('aria-label', show ? 'パスワードを隠す' : 'パスワードを表示');
-        btn.classList.toggle('is-on', show);
-      });
+  // login.js がログインフォームを複製して差し替えるため、ボタンに直接付けず document で受ける
+  let pwToggleBound = false;
+  function bindPasswordToggles() {
+    if (pwToggleBound) return;
+    pwToggleBound = true;
+    document.addEventListener('click', (e) => {
+      const btn = e.target.closest && e.target.closest('.ui-pw-toggle[data-for]');
+      if (!btn) return;
+      const input = document.getElementById(btn.dataset.for);
+      if (!input) return;
+      const show = input.type === 'password';
+      input.type = show ? 'text' : 'password';
+      btn.setAttribute('aria-pressed', show ? 'true' : 'false');
+      btn.setAttribute('aria-label', show ? 'パスワードを隠す' : 'パスワードを表示');
+      btn.classList.toggle('is-on', show);
     });
   }
 
