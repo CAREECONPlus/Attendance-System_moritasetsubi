@@ -258,6 +258,11 @@ function aggregateWorkHours(records, userInfo) {
             paidLeaveDays++;
             return;
         }
+        // 有給の半休（午前・午後）: 有給 0.5 日。残りの半日の勤務は出勤 0.5 日として下で数える
+        const isHalfLeave = record.specialWorkType === 'paid_leave_am' || record.specialWorkType === 'paid_leave_pm';
+        if (isHalfLeave) {
+            paidLeaveDays += 0.5;
+        }
         // 代休の場合
         if (record.specialWorkType === 'compensatory_leave') {
             compensatoryDays++;
@@ -273,7 +278,7 @@ function aggregateWorkHours(records, userInfo) {
         const workingMins = record.workingMinutes || 0;
         if (workingMins === 0) return;
 
-        workDays++;
+        workDays += isHalfLeave ? 0.5 : 1;
 
         // 休憩時間の集計
         const breakMins = record.breakDuration || record.breakMinutes || 0;

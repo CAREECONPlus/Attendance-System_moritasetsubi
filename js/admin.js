@@ -1443,6 +1443,10 @@ function renderAttendanceTable(data) {
         // 有給・代休・休日出勤・夜間勤務のバッジ
         if (record.specialWorkType === 'paid_leave') {
             specialWorkBadges += '<span class="badge badge-leave">有給休暇</span>';
+        } else if (record.specialWorkType === 'paid_leave_am') {
+            specialWorkBadges += '<span class="badge badge-leave">午前半休</span>';
+        } else if (record.specialWorkType === 'paid_leave_pm') {
+            specialWorkBadges += '<span class="badge badge-leave">午後半休</span>';
         } else if (record.specialWorkType === 'compensatory_leave') {
             specialWorkBadges += '<span class="badge badge-leave">代休</span>';
         } else if (record.specialWorkType === 'absence') {
@@ -2178,6 +2182,10 @@ function generateSpecialWorkCSVContent(data) {
         let specialWorkLabel = '通常勤務';
         if (record.specialWorkType === 'paid_leave') {
             specialWorkLabel = '有給休暇';
+        } else if (record.specialWorkType === 'paid_leave_am') {
+            specialWorkLabel = '有給休暇（午前半休）';
+        } else if (record.specialWorkType === 'paid_leave_pm') {
+            specialWorkLabel = '有給休暇（午後半休）';
         } else if (record.specialWorkType === 'compensatory_leave') {
             specialWorkLabel = '代休';
         } else if (record.specialWorkType === 'holiday_work') {
@@ -6225,6 +6233,10 @@ function displaySortedData(data) {
         let badge = '';
         if (record.specialWorkType === 'paid_leave') {
             badge = '<span class="badge badge-leave">有給休暇</span>';
+        } else if (record.specialWorkType === 'paid_leave_am') {
+            badge = '<span class="badge badge-leave">午前半休</span>';
+        } else if (record.specialWorkType === 'paid_leave_pm') {
+            badge = '<span class="badge badge-leave">午後半休</span>';
         } else if (record.specialWorkType === 'compensatory_leave') {
             badge = '<span class="badge badge-leave">代休</span>';
         } else if (record.specialWorkType === 'absence') {

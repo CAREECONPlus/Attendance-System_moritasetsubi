@@ -138,7 +138,7 @@
 .ui-type-btn[data-value="holiday_work"].is-selected { --sel-bg: var(--type-holiday-bg); --sel-fg: var(--type-holiday-fg); }
 .ui-type-btn[data-value="night_only"].is-selected { --sel-bg: var(--type-night-bg); --sel-fg: var(--type-night-fg); }
 .ui-type-btn[data-value="through_night"].is-selected { --sel-bg: var(--type-through-bg); --sel-fg: var(--type-through-fg); }
-.ui-type-btn[data-value="paid_leave"].is-selected, .ui-type-btn[data-value="compensatory_leave"].is-selected { --sel-bg: var(--type-leave-bg); --sel-fg: var(--type-leave-fg); }
+.ui-type-btn[data-value="paid_leave"].is-selected, .ui-type-btn[data-value="paid_leave_am"].is-selected, .ui-type-btn[data-value="paid_leave_pm"].is-selected, .ui-type-btn[data-value="compensatory_leave"].is-selected { --sel-bg: var(--type-leave-bg); --sel-fg: var(--type-leave-fg); }
 .ui-type-btn[data-value="absence"].is-selected { --sel-bg: var(--type-absence-bg); --sel-fg: var(--type-absence-fg); }
 .ui-type-btn[data-value="parking"].is-selected { --sel-bg: var(--cat-parking-bg); --sel-fg: var(--cat-parking-fg); }
 .ui-type-btn[data-value="tools"].is-selected { --sel-bg: var(--cat-tools-bg); --sel-fg: var(--cat-tools-fg); }
@@ -410,7 +410,7 @@
 .modal .work-type-radio-group .radio-label:has(input[value="holiday_work"]:checked) { --sel-bg: var(--type-holiday-bg); --sel-fg: var(--type-holiday-fg); }
 .modal .work-type-radio-group .radio-label:has(input[value="night_work"]:checked), .modal .work-type-radio-group .radio-label:has(input[value="night_only"]:checked) { --sel-bg: var(--type-night-bg); --sel-fg: var(--type-night-fg); }
 .modal .work-type-radio-group .radio-label:has(input[value="through_night"]:checked) { --sel-bg: var(--type-through-bg); --sel-fg: var(--type-through-fg); }
-.modal .work-type-radio-group .radio-label:has(input[value="paid_leave"]:checked), .modal .work-type-radio-group .radio-label:has(input[value="compensatory_leave"]:checked) { --sel-bg: var(--type-leave-bg); --sel-fg: var(--type-leave-fg); }
+.modal .work-type-radio-group .radio-label:has(input[value="paid_leave"]:checked), .modal .work-type-radio-group .radio-label:has(input[value="paid_leave_am"]:checked), .modal .work-type-radio-group .radio-label:has(input[value="paid_leave_pm"]:checked), .modal .work-type-radio-group .radio-label:has(input[value="compensatory_leave"]:checked) { --sel-bg: var(--type-leave-bg); --sel-fg: var(--type-leave-fg); }
 .modal .work-type-radio-group .radio-label:has(input[value="absence"]:checked) { --sel-bg: var(--type-absence-bg); --sel-fg: var(--type-absence-fg); }
 .modal .work-type-radio-group .radio-label:has(input:checked) span::before { content: ""; display: inline-block; width: 7px; height: 11px; margin: 0 6px 2px 0; border-right: 2.5px solid currentColor; border-bottom: 2.5px solid currentColor; transform: rotate(45deg); }
 .modal .work-type-radio-group .radio-label:focus-within { box-shadow: 0 0 0 3px rgba(36, 78, 255, 0.25); }
