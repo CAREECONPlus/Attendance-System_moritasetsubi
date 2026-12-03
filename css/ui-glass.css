@@ -1,0 +1,336 @@
+/**
+ * ui-glass.css — 従業員画面のリキッドグラス調（案A 全面ガラス）
+ *
+ * ui.css の従業員画面の上に重ねる。body.employee-screen（従業員画面を開いている間）だけに効く。
+ * 屋外のスマホで読めるよう、白の濃さは参考にした AIRTECH より強め、タブの文字は 12px。
+ * ぼかしが使えない端末・「透明度を下げる」設定では、ほぼ白一色に戻す。
+ */
+body.employee-screen {
+  --glass: rgba(255, 255, 255, 0.68);
+  --glass-strong: rgba(255, 255, 255, 0.90);
+  --glass-tab: rgba(255, 255, 255, 0.80);
+  --glass-sheet: rgba(255, 255, 255, 0.98);
+  --glass-control: rgba(255, 255, 255, 0.72);
+  --glass-edge: rgba(255, 255, 255, 0.75);
+  --glass-blur: blur(22px) saturate(170%);
+  --glass-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 8px 32px rgba(20, 48, 140, 0.12);
+  --glass-shadow-float: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 10px 30px rgba(20, 48, 140, 0.18);
+  --glass-tabbar-h: 68px;
+  --glass-gap: 12px;
+  --glass-safe: env(safe-area-inset-bottom, 0px);
+}
+
+/* 背景: 薄い青のグラデーションと光のにじみ（画面に固定） */
+body.employee-screen,
+body.employee-screen #employee-page.page {
+  background:
+    radial-gradient(60vmax 40vmax at 0% 0%, rgba(84, 124, 255, 0.40), transparent 70%),
+    radial-gradient(55vmax 35vmax at 100% 22%, rgba(0, 180, 255, 0.26), transparent 70%),
+    radial-gradient(70vmax 45vmax at 40% 100%, rgba(36, 78, 255, 0.30), transparent 70%),
+    linear-gradient(160deg, #E9F0FF, #DFE8FF 50%, #E6F3FF) !important;
+  background-attachment: fixed !important;
+}
+
+/* ---------- ヘッダー ---------- */
+body.employee-screen .ui-topbar {
+  background: var(--glass-strong);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  border-bottom: 1px solid var(--glass-edge);
+}
+body.employee-screen .ui-avatar-btn {
+  background: rgba(255, 255, 255, 0.6);
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+
+/* ---------- カード ---------- */
+body.employee-screen #employee-page .ui-card,
+body.employee-screen #employee-page .record-item,
+body.employee-screen #employee-page .ui-expense-row,
+body.employee-screen #employee-page .loading-message,
+body.employee-screen #employee-page .no-records {
+  background: var(--glass) !important;
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--glass-edge);
+  box-shadow: var(--glass-shadow);
+}
+body.employee-screen #employee-page .ui-card { border-radius: 22px; padding: 16px 18px; }
+body.employee-screen #employee-page .record-item,
+body.employee-screen #employee-page .ui-expense-row { border-radius: 18px; }
+/* 現場の一覧: 左スワイプで下地（紺）が出る作りなので、行の地は白のまま。枠だけガラスに合わせる */
+body.employee-screen #employee-page .ui-sitelist { border-radius: 18px; overflow: hidden; border: 1px solid var(--glass-edge); box-shadow: var(--glass-shadow); }
+body.employee-screen #employee-page .record-item:has(.record-missing) { border: 1.5px solid var(--danger-fg); }
+body.employee-screen #employee-page .ui-empty { background: rgba(255, 255, 255, 0.5); border-color: rgba(201, 210, 240, 0.9); border-radius: 18px; }
+
+/* 今日の記録: 時計を大きく */
+body.employee-screen #employee-page .ui-clock { font-size: 44px; letter-spacing: -0.02em; }
+
+/* ---------- 選ぶボタン（勤務の種類・現場） ---------- */
+body.employee-screen #employee-page .ui-type-btn:not(.is-selected),
+body.employee-screen #employee-page .ui-chips .site-history-btn:not(.is-selected) {
+  background: var(--glass-control);
+  border-color: rgba(201, 210, 240, 0.9);
+}
+body.employee-screen #employee-page .ui-type-btn { border-radius: 12px; }
+body.employee-screen #employee-page .ui-chips .site-history-btn { border-radius: 999px; }
+body.employee-screen #employee-page select,
+body.employee-screen #employee-page input[type="text"],
+body.employee-screen #employee-page input[type="search"] {
+  background-color: rgba(255, 255, 255, 0.85);
+}
+body.employee-screen #employee-page .site-history-section { background: transparent; padding: 0; margin-top: 0; }
+body.employee-screen #employee-page .ui-more {
+  background: rgba(255, 255, 255, 0.45);
+  border-radius: 14px;
+}
+
+/* ---------- 主ボタン ---------- */
+body.employee-screen #employee-page .ui-btn-primary:not(:disabled) {
+  background: linear-gradient(180deg, #4A6DFF, #244EFF 55%, #1C40E0);
+  border-color: transparent;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 8px 20px rgba(36, 78, 255, 0.32);
+}
+body.employee-screen #employee-page .ui-btn-primary:not(:disabled):hover { background: linear-gradient(180deg, #3F63FA, #1E46F2 55%, #173DD6); }
+body.employee-screen #employee-page #clock-in-btn:not(:disabled) {
+  background: linear-gradient(180deg, #4A6DFF, #244EFF 55%, #1C40E0) !important;
+  border-color: transparent !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 8px 20px rgba(36, 78, 255, 0.32) !important;
+}
+body.employee-screen #employee-page .ui-btn-cta { min-height: 60px; border-radius: 18px; font-size: 18px; }
+
+/* ---------- 下のタブ: 浮かぶガラスのバー ---------- */
+body.employee-screen .ui-tabbar,
+body.employee-screen #employee-page #attendance-content.active ~ .ui-tabbar {
+  left: var(--glass-gap);
+  right: var(--glass-gap);
+  bottom: calc(var(--glass-gap) + var(--glass-safe));
+  max-width: calc(var(--app-max) - var(--glass-gap) * 2);
+  height: var(--glass-tabbar-h);
+  padding: 6px;
+  gap: 4px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  background: var(--glass-tab);
+  -webkit-backdrop-filter: blur(18px) saturate(190%);
+  backdrop-filter: blur(18px) saturate(190%);
+  box-shadow: var(--glass-shadow-float);
+}
+body.employee-screen .ui-tabbar .employee-tab-btn {
+  border-radius: 999px;
+  font-size: 12px;
+  color: #3C4670;
+  transition: background-color 150ms cubic-bezier(0.23, 1, 0.32, 1), color 150ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+body.employee-screen .ui-tabbar .employee-tab-btn svg { width: 22px; height: 22px; }
+/* 選んでいるタブ: ガラスのレンズ */
+body.employee-screen .ui-tabbar .employee-tab-btn.active {
+  color: var(--primary-dk);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.95), rgba(220, 231, 255, 0.9));
+  box-shadow: inset 0 1px 0 #FFFFFF, 0 2px 8px rgba(36, 78, 255, 0.18);
+}
+body.employee-screen .ui-tabbar .employee-tab-btn:focus-visible { outline: 2px solid var(--primary); outline-offset: -2px; }
+
+/* ---------- 打刻ボタンの台（タブの上に浮かせる） ---------- */
+body.employee-screen #employee-page .ui-cta-bar {
+  left: var(--glass-gap);
+  right: var(--glass-gap);
+  bottom: calc(var(--glass-tabbar-h) + var(--glass-gap) * 2 + var(--glass-safe));
+  max-width: calc(var(--app-max) - var(--glass-gap) * 2);
+  padding: 8px 8px 6px;
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  border-radius: 24px;
+  background: rgba(255, 255, 255, 0.80);
+  -webkit-backdrop-filter: blur(18px) saturate(180%);
+  backdrop-filter: blur(18px) saturate(180%);
+  box-shadow: var(--glass-shadow-float);
+}
+body.employee-screen #employee-page .ui-cta-bar.ui-cta-bar-plain { padding: 8px; }
+body.employee-screen #employee-page .ui-cta-caption { color: #3C4670; font-weight: 500; }
+
+/* 本文の下の余白: 浮かぶタブと打刻の台にかからないように */
+body.employee-screen #employee-page .employee-main { padding-bottom: calc(var(--glass-tabbar-h) + var(--glass-gap) * 2 + var(--glass-safe) + 16px); }
+body.employee-screen #employee-page .employee-main:has(#attendance-content.active) { padding-bottom: calc(var(--glass-tabbar-h) + var(--glass-gap) * 3 + var(--glass-safe) + 112px); }
+body.employee-screen #employee-page .employee-main:has(#expense-management-content.active) { padding-bottom: calc(var(--glass-tabbar-h) + var(--glass-gap) * 3 + var(--glass-safe) + 76px); }
+
+/* ---------- 下から出るシートとダイアログ ---------- */
+body.employee-screen .ui-sheet,
+body.employee-screen .modal .modal-content {
+  background: var(--glass-sheet);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--glass-edge);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95), 0 24px 60px rgba(20, 48, 140, 0.18);
+}
+body.employee-screen .ui-sheet { border-radius: 22px 22px 0 0; }
+/* スマホ幅ではシートを画面の下端に付ける（以前は中央寄せで下に隙間が空いていた） */
+@media (max-width: 600px) {
+  body.employee-screen .modal { align-items: flex-end; padding: 0; }
+  body.employee-screen .modal .modal-content { margin: 0; padding-bottom: env(safe-area-inset-bottom, 0px); }
+}
+body.employee-screen .modal .modal-overlay { background: rgba(14, 30, 80, 0.28); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+
+/* ---------- 通知 ---------- */
+body.employee-screen .ui-toast {
+  -webkit-backdrop-filter: blur(16px) saturate(170%);
+  backdrop-filter: blur(16px) saturate(170%);
+  box-shadow: var(--glass-shadow-float);
+}
+
+/* ---------- 読みやすさを優先する場合 ---------- */
+/* ぼかしが使えない端末: 半透明をやめて、ほぼ白にする */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  body.employee-screen {
+    --glass: rgba(255, 255, 255, 0.95);
+    --glass-strong: rgba(255, 255, 255, 0.97);
+    --glass-tab: rgba(255, 255, 255, 0.97);
+    --glass-sheet: #FFFFFF;
+    --glass-control: #FFFFFF;
+  }
+  body.employee-screen #employee-page .ui-cta-bar { background: rgba(241, 244, 255, 0.97); }
+}
+/* 「透明度を下げる」設定の端末 */
+@media (prefers-reduced-transparency: reduce) {
+  body.employee-screen {
+    --glass: rgba(255, 255, 255, 0.96);
+    --glass-strong: rgba(255, 255, 255, 0.98);
+    --glass-tab: rgba(255, 255, 255, 0.98);
+    --glass-sheet: #FFFFFF;
+    --glass-control: #FFFFFF;
+    --glass-blur: none;
+  }
+  body.employee-screen .ui-tabbar,
+  body.employee-screen #employee-page .ui-cta-bar { -webkit-backdrop-filter: none; backdrop-filter: none; }
+  body.employee-screen #employee-page .ui-cta-bar { background: rgba(241, 244, 255, 0.98); }
+}
+@media (prefers-reduced-motion: reduce) {
+  body.employee-screen .ui-tabbar .employee-tab-btn { transition: none; }
+}
+/* 強制カラー（ハイコントラスト）では枠で区切る */
+@media (forced-colors: active) {
+  body.employee-screen .ui-tabbar .employee-tab-btn.active { outline: 2px solid Highlight; }
+}
+
+/* ============================================================
+   テーマ切り替えボタン（ヘッダー右）
+   ============================================================ */
+.ui-theme-btn { display: inline-flex; align-items: center; justify-content: center; flex: 0 0 44px; width: 44px; height: 44px; padding: 0; border-radius: 22px; border: 1px solid rgba(255, 255, 255, 0.8); background: rgba(255, 255, 255, 0.6); color: #3C4670; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9); cursor: pointer; transition: background-color 150ms cubic-bezier(0.23, 1, 0.32, 1), color 150ms cubic-bezier(0.23, 1, 0.32, 1); }
+.ui-theme-btn:not(:disabled):active { transform: scale(0.96); }
+.ui-theme-btn:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+.ui-theme-btn svg { width: 22px; height: 22px; }
+.ui-theme-btn .ui-theme-sun { display: none; }
+html[data-theme="dark"] .ui-theme-btn .ui-theme-sun { display: block; }
+html[data-theme="dark"] .ui-theme-btn .ui-theme-moon { display: none; }
+
+/* ============================================================
+   ダークテーマ（夜間の現場向け）。従業員画面だけ
+   ============================================================ */
+html[data-theme="dark"] body.employee-screen {
+  color-scheme: dark;
+  /* 文字・線・面 */
+  --ink: #E6ECFA;
+  --ink-muted: #A9B4D0;
+  --ink-faint: #7C88A8;
+  --primary: #5B7BFF;
+  --primary-dk: #B4C4FF;
+  --primary-bg: rgba(91, 123, 255, 0.22);
+  --ground: #0A1230;
+  --surface: #151D3B;
+  --line: rgba(255, 255, 255, 0.10);
+  --line-strong: rgba(255, 255, 255, 0.20);
+  --line-row: rgba(255, 255, 255, 0.08);
+  --row-alt: rgba(255, 255, 255, 0.05);
+  /* 状態と種別（暗い地で読める濃さ） */
+  --ok-fg: #7EE2B3; --ok-bg: rgba(29, 206, 133, 0.16);
+  --warn-fg: #FFD27A; --warn-bg: rgba(217, 139, 0, 0.20);
+  --danger-fg: #FF9DB0; --danger-bg: rgba(255, 90, 120, 0.16); --danger-line: rgba(255, 157, 176, 0.45);
+  --type-normal-bg: rgba(255, 255, 255, 0.10);  --type-normal-fg: #D7DDF5;
+  --type-holiday-bg: rgba(255, 90, 120, 0.18);  --type-holiday-fg: #FF9DB0;
+  --type-night-bg: rgba(140, 125, 255, 0.24);   --type-night-fg: #C9C3FF;
+  --type-through-bg: rgba(91, 123, 255, 0.26);  --type-through-fg: #B4C4FF;
+  --type-leave-bg: rgba(29, 206, 133, 0.18);    --type-leave-fg: #7EE2B3;
+  --type-absence-bg: rgba(255, 255, 255, 0.08); --type-absence-fg: #A9B4D0;
+  --cat-parking-bg: rgba(91, 123, 255, 0.26); --cat-parking-fg: #B4C4FF;
+  --cat-tools-bg: rgba(29, 206, 133, 0.18);   --cat-tools-fg: #7EE2B3;
+  --cat-highway-bg: rgba(217, 139, 0, 0.22);  --cat-highway-fg: #FFD27A;
+  --cat-other-bg: rgba(255, 255, 255, 0.10);  --cat-other-fg: #D7DDF5;
+  /* ガラス */
+  --glass: rgba(24, 32, 58, 0.62);
+  --glass-strong: rgba(14, 22, 46, 0.88);
+  --glass-tab: rgba(22, 30, 56, 0.80);
+  --glass-sheet: rgba(20, 28, 54, 0.98);
+  --glass-control: rgba(255, 255, 255, 0.06);
+  --glass-edge: rgba(255, 255, 255, 0.12);
+  --glass-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 8px 32px rgba(0, 0, 0, 0.35);
+  --glass-shadow-float: inset 0 1px 0 rgba(255, 255, 255, 0.10), 0 10px 30px rgba(0, 0, 0, 0.45);
+  color: var(--ink);
+}
+html[data-theme="dark"] body.employee-screen,
+html[data-theme="dark"] body.employee-screen #employee-page.page {
+  background:
+    radial-gradient(60vmax 40vmax at 0% 0%, rgba(36, 78, 255, 0.35), transparent 70%),
+    radial-gradient(55vmax 35vmax at 100% 22%, rgba(0, 140, 255, 0.18), transparent 70%),
+    radial-gradient(70vmax 45vmax at 40% 100%, rgba(84, 60, 255, 0.22), transparent 70%),
+    linear-gradient(160deg, #070D24, #0B1433 50%, #081228) !important;
+  background-attachment: fixed !important;
+}
+/* ロゴ（黒い文字の画像）を白に */
+html[data-theme="dark"] body.employee-screen .ui-logo { filter: brightness(0) invert(1); }
+html[data-theme="dark"] body.employee-screen .ui-avatar-btn,
+html[data-theme="dark"] body.employee-screen .ui-theme-btn { background: rgba(255, 255, 255, 0.08); border-color: rgba(255, 255, 255, 0.14); color: #B4C4FF; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08); }
+/* 選ぶボタン・入力欄 */
+html[data-theme="dark"] body.employee-screen #employee-page .ui-type-btn:not(.is-selected),
+html[data-theme="dark"] body.employee-screen #employee-page .ui-chips .site-history-btn:not(.is-selected) { border-color: rgba(255, 255, 255, 0.16); color: var(--ink); }
+html[data-theme="dark"] body.employee-screen select,
+html[data-theme="dark"] body.employee-screen input,
+html[data-theme="dark"] body.employee-screen textarea { background-color: rgba(255, 255, 255, 0.06) !important; color: var(--ink) !important; border-color: rgba(255, 255, 255, 0.18) !important; }
+html[data-theme="dark"] body.employee-screen input::placeholder,
+html[data-theme="dark"] body.employee-screen textarea::placeholder { color: #7C88A8; }
+html[data-theme="dark"] body.employee-screen #employee-page .ui-more { background: rgba(255, 255, 255, 0.04); }
+html[data-theme="dark"] body.employee-screen #employee-page .ui-empty { background: rgba(255, 255, 255, 0.04); border-color: rgba(255, 255, 255, 0.16); }
+/* 下のタブと打刻の台 */
+html[data-theme="dark"] body.employee-screen .ui-tabbar { border-color: rgba(255, 255, 255, 0.14); }
+html[data-theme="dark"] body.employee-screen .ui-tabbar .employee-tab-btn { color: #A9B4D0; }
+html[data-theme="dark"] body.employee-screen .ui-tabbar .employee-tab-btn.active { color: #DCE4FF; background: linear-gradient(180deg, rgba(255, 255, 255, 0.16), rgba(91, 123, 255, 0.28)); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 2px 8px rgba(0, 0, 0, 0.35); }
+html[data-theme="dark"] body.employee-screen #employee-page .ui-cta-bar { background: rgba(14, 22, 46, 0.84); border-color: rgba(255, 255, 255, 0.14); }
+html[data-theme="dark"] body.employee-screen #employee-page .ui-cta-caption { color: #C3CCE6; }
+html[data-theme="dark"] body.employee-screen #employee-page .ui-btn-secondary,
+html[data-theme="dark"] body.employee-screen .modal .btn-secondary,
+html[data-theme="dark"] body.employee-screen #employee-page .record-buttons button { background: rgba(255, 255, 255, 0.06); color: var(--ink); border-color: rgba(255, 255, 255, 0.18); }
+html[data-theme="dark"] body.employee-screen #employee-page .record-buttons .record-edit-btn { color: #B4C4FF; }
+/* 現場の一覧（行の地は不透明のまま） */
+html[data-theme="dark"] body.employee-screen .ui-siterow { background: #2A3566; }
+html[data-theme="dark"] body.employee-screen .ui-sitelist.is-done .ui-siterow-front { background: #111834; }
+html[data-theme="dark"] body.employee-screen .ui-row-btn svg { color: #A9B4D0; }
+/* シート・ダイアログ・通知 */
+html[data-theme="dark"] body.employee-screen .modal .modal-content,
+html[data-theme="dark"] body.employee-screen .ui-sheet { color: var(--ink); }
+html[data-theme="dark"] body.employee-screen .modal .modal-content::before { background: rgba(255, 255, 255, 0.25); }
+html[data-theme="dark"] body.employee-screen .modal .modal-close-btn,
+html[data-theme="dark"] body.employee-screen .modal .modal-close { background: rgba(255, 255, 255, 0.08); color: var(--ink); }
+html[data-theme="dark"] body.employee-screen .modal .modal-overlay { background: rgba(0, 0, 0, 0.5); }
+html[data-theme="dark"] body.employee-screen .ui-dialog p { color: #C3CCE6; }
+html[data-theme="dark"] body.employee-screen .ui-toast-error,
+html[data-theme="dark"] body.employee-screen .ui-form-msg-error,
+html[data-theme="dark"] body.employee-screen .ui-row-btn-danger small { color: #FF9DB0; }
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  html[data-theme="dark"] body.employee-screen { --glass: #151D3B; --glass-strong: #0E162E; --glass-tab: #161E3C; --glass-sheet: #141C36; }
+  html[data-theme="dark"] body.employee-screen #employee-page .ui-cta-bar { background: #0E162E; }
+}
+@media (prefers-reduced-transparency: reduce) {
+  html[data-theme="dark"] body.employee-screen { --glass: #151D3B; --glass-strong: #0E162E; --glass-tab: #161E3C; --glass-sheet: #141C36; }
+  html[data-theme="dark"] body.employee-screen #employee-page .ui-cta-bar { background: #0E162E; }
+}
+/* 見出しラベル・入れ子の入力欄・選択欄の矢印 */
+html[data-theme="dark"] body.employee-screen label,
+html[data-theme="dark"] body.employee-screen .modal label,
+html[data-theme="dark"] body.employee-screen .ui-label { color: #A9B4D0; }
+html[data-theme="dark"] body.employee-screen .ui-search,
+html[data-theme="dark"] body.employee-screen .ui-amount { background: rgba(255, 255, 255, 0.06); border-color: rgba(255, 255, 255, 0.18); }
+html[data-theme="dark"] body.employee-screen .ui-search input,
+html[data-theme="dark"] body.employee-screen .ui-amount input { background-color: transparent !important; border: none !important; }
+html[data-theme="dark"] body.employee-screen .ui-select {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23C9D6FF' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") !important;
+  background-repeat: no-repeat !important; background-position: right 12px center !important; background-size: 20px !important;
+}
