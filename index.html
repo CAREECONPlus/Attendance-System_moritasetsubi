@@ -8,7 +8,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;700;900&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="css/ui.css?v=20261016g">
+    <link rel="stylesheet" href="css/ui.css?v=20261203b">
     
     <!-- Favicon追加 -->
     <link rel="icon" type="image/png" sizes="32x32" href="images/icons/favicon-32.png">
@@ -37,7 +37,7 @@
     <script src="js/missing-functions.js"></script>
 
     <!-- UI刷新の共通部品（alert→トースト、選択ボタン、サイドバー） -->
-    <script src="js/ui.js?v=20261016a"></script>
+    <script src="js/ui.js?v=20261201b"></script>
 
     <!-- 招待システム -->
     <script src="js/invite-system.js?v=20250124c"></script>
@@ -52,17 +52,18 @@
     <script src="js/main.js?v=20250124c"></script>
     <script src="js/session-manager.js?v=20261015a"></script>
     <script src="js/tenant-settings.js?v=20250124c"></script>
-    <script src="js/employee.js?v=20261016d"></script>
+    <script src="js/employee.js?v=20261201a"></script>
     <script src="js/expense.js?v=20250124c"></script>
     <script src="js/ui-sites.js?v=20261015a"></script>
     <script src="js/ui-expense.js?v=20261015a"></script>
     <script src="js/ui-csv.js?v=20261016a"></script>
+    <script src="js/ui-select.js?v=20261203a"></script>
     <script src="js/ui-tenant.js?v=20261015a"></script>
     <script src="js/expense-report.js?v=20261016a"></script>
-    <script src="js/monthly-summary.js?v=20260203a"></script>
+    <script src="js/monthly-summary.js?v=20261201a"></script>
     <script src="js/google-config.local.js"></script>
     <script src="js/google-sheets.js?v=20261016a"></script>
-    <script src="js/admin.js?v=20261016b"></script>
+    <script src="js/admin.js?v=20261203b"></script>
 
     <style>
         .hidden {
@@ -1906,9 +1907,11 @@
                             <button type="button" class="ui-type-btn" data-value="through_night" aria-pressed="false"><svg class="ui-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l4 4L19 7"/></svg>通し夜間</button>
                         </div>
                         <details class="ui-more">
-                            <summary>その他の勤務（有給休暇・代休・欠勤）</summary>
+                            <summary>その他の勤務（有給休暇・半休・代休・欠勤）</summary>
                             <div class="ui-type-group ui-type-group--3" data-for="work-type" role="group" aria-label="その他の勤務">
                                 <button type="button" class="ui-type-btn" data-value="paid_leave" aria-pressed="false"><svg class="ui-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l4 4L19 7"/></svg>有給休暇</button>
+                                <button type="button" class="ui-type-btn" data-value="paid_leave_am" aria-pressed="false" title="有給休暇の午前半休。午後（13:00〜17:00）は出勤として記録します"><svg class="ui-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l4 4L19 7"/></svg>午前半休</button>
+                                <button type="button" class="ui-type-btn" data-value="paid_leave_pm" aria-pressed="false" title="有給休暇の午後半休。午前（8:00〜12:00）は出勤として記録します"><svg class="ui-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l4 4L19 7"/></svg>午後半休</button>
                                 <button type="button" class="ui-type-btn" data-value="compensatory_leave" aria-pressed="false"><svg class="ui-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l4 4L19 7"/></svg>代休</button>
                                 <button type="button" class="ui-type-btn" data-value="absence" aria-pressed="false"><svg class="ui-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l4 4L19 7"/></svg>欠勤</button>
                             </div>
@@ -3148,6 +3151,14 @@
                             <label class="radio-label">
                                 <input type="radio" name="emp-work-type" value="paid_leave">
                                 <span>有給休暇</span>
+                            </label>
+                            <label class="radio-label">
+                                <input type="radio" name="emp-work-type" value="paid_leave_am">
+                                <span>午前半休</span>
+                            </label>
+                            <label class="radio-label">
+                                <input type="radio" name="emp-work-type" value="paid_leave_pm">
+                                <span>午後半休</span>
                             </label>
                             <label class="radio-label">
                                 <input type="radio" name="emp-work-type" value="compensatory_leave">

@@ -1049,18 +1049,18 @@ async function loadSiteFilterList() {
         const tenantId = getCurrentTenantId();
         const querySnapshot = await getAttendanceCollection().get();
 
-        // 管理者が設定した現場を取得
+        // 「終わった現場」に移された現場（現場画面と同じく active でないもの）
         const managedSites = tenantId ? await getTenantSites(tenantId) : [];
-        const managedSiteNames = new Set(managedSites.map(site => site.name));
+        const endedNames = new Set(managedSites.filter(site => !site.active).map(site => site.name));
 
-        const usedSites = new Set();
-
-        // すべての勤怠記録から現場名を抽出
+        // 現場ごとに最後に使った日（勤怠記録の日付のうち最も新しいもの）
+        const lastUsed = new Map();
         querySnapshot.forEach(doc => {
             const record = doc.data();
-            if (record.siteName) {
-                usedSites.add(record.siteName);
-            }
+            if (!record.siteName) return;
+            const date = String(record.date || '');
+            const prev = lastUsed.get(record.siteName);
+            if (prev === undefined || date > prev) lastUsed.set(record.siteName, date);
         });
 
         const select = getElement('filter-site');
@@ -1068,51 +1068,25 @@ async function loadSiteFilterList() {
             return;
         }
 
-        // 既存のオプションをクリア（最初の「全ての現場」オプションは残す）
-        while (select.options.length > 1) {
-            select.remove(1);
-        }
+        // 選び直しても選択中の現場を保つ
+        const selected = select.value;
 
-        // 現場リストを構築（管理現場を優先、その後その他の現場）
-        const allSites = [];
+        // 既存の選択肢を消す（先頭の「全ての現場」は残す）
+        Array.from(select.children).slice(1).forEach(el => el.remove());
 
-        // 1. 管理者が設定した現場（使用されているもの）
-        managedSites.forEach(site => {
-            if (usedSites.has(site.name)) {
-                allSites.push({
-                    name: site.name,
-                    category: 'managed',
-                    displayName: `🏢 ${site.name}`
-                });
-            }
-        });
-
-        // 2. その他の現場（自由入力等）
-        Array.from(usedSites).forEach(siteName => {
-            if (!managedSiteNames.has(siteName)) {
-                allSites.push({
-                    name: siteName,
-                    category: 'other',
-                    displayName: `📍 ${siteName}`
-                });
-            }
-        });
-
-        // ソート: 管理現場を先に、アルファベット順
-        allSites.sort((a, b) => {
-            if (a.category !== b.category) {
-                return a.category === 'managed' ? -1 : 1;
-            }
-            return a.name.localeCompare(b.name, 'ja');
-        });
-
-        // オプションを追加
-        allSites.forEach(site => {
+        // 最後に使った日が新しい順（同じ日はアイウエオ順）
+        const names = Array.from(lastUsed.keys())
+            .sort((a, b) => lastUsed.get(b).localeCompare(lastUsed.get(a)) || a.localeCompare(b, 'ja'));
+        names.forEach(name => {
             const option = document.createElement('option');
-            option.value = site.name;
-            option.textContent = site.displayName;
+            option.value = name;
+            option.textContent = name;
+            option.dataset.lastUsed = lastUsed.get(name); // 選択パネル（ui-select.js）で最後に使った日を出す
+            if (endedNames.has(name)) option.dataset.ended = '1'; // 選択パネルでは下にたたむ
             select.appendChild(option);
         });
+
+        if (selected && lastUsed.has(selected)) select.value = selected;
 
     } catch (error) {
         console.error('現場フィルター読み込みエラー:', error);
@@ -1443,6 +1417,10 @@ function renderAttendanceTable(data) {
         // 有給・代休・休日出勤・夜間勤務のバッジ
         if (record.specialWorkType === 'paid_leave') {
             specialWorkBadges += '<span class="badge badge-leave">有給休暇</span>';
+        } else if (record.specialWorkType === 'paid_leave_am') {
+            specialWorkBadges += '<span class="badge badge-leave">午前半休</span>';
+        } else if (record.specialWorkType === 'paid_leave_pm') {
+            specialWorkBadges += '<span class="badge badge-leave">午後半休</span>';
         } else if (record.specialWorkType === 'compensatory_leave') {
             specialWorkBadges += '<span class="badge badge-leave">代休</span>';
         } else if (record.specialWorkType === 'absence') {
@@ -2178,6 +2156,10 @@ function generateSpecialWorkCSVContent(data) {
         let specialWorkLabel = '通常勤務';
         if (record.specialWorkType === 'paid_leave') {
             specialWorkLabel = '有給休暇';
+        } else if (record.specialWorkType === 'paid_leave_am') {
+            specialWorkLabel = '有給休暇（午前半休）';
+        } else if (record.specialWorkType === 'paid_leave_pm') {
+            specialWorkLabel = '有給休暇（午後半休）';
         } else if (record.specialWorkType === 'compensatory_leave') {
             specialWorkLabel = '代休';
         } else if (record.specialWorkType === 'holiday_work') {
@@ -6225,6 +6207,10 @@ function displaySortedData(data) {
         let badge = '';
         if (record.specialWorkType === 'paid_leave') {
             badge = '<span class="badge badge-leave">有給休暇</span>';
+        } else if (record.specialWorkType === 'paid_leave_am') {
+            badge = '<span class="badge badge-leave">午前半休</span>';
+        } else if (record.specialWorkType === 'paid_leave_pm') {
+            badge = '<span class="badge badge-leave">午後半休</span>';
         } else if (record.specialWorkType === 'compensatory_leave') {
             badge = '<span class="badge badge-leave">代休</span>';
         } else if (record.specialWorkType === 'absence') {

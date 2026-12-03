@@ -178,8 +178,10 @@
   }
 
   // ---------- 打刻画面: 主ボタンの説明文と現場チップの選択表示 ----------
-  const TYPE_LABEL = { normal: '出勤', holiday_work: '休日出勤', night_only: '夜間のみ', through_night: '通し夜間', paid_leave: '有給休暇', compensatory_leave: '代休', absence: '欠勤' };
+  const TYPE_LABEL = { normal: '出勤', holiday_work: '休日出勤', night_only: '夜間のみ', through_night: '通し夜間', paid_leave: '有給休暇', paid_leave_am: '午前半休', paid_leave_pm: '午後半休', compensatory_leave: '代休', absence: '欠勤' };
   const LEAVE_TYPES = ['paid_leave', 'compensatory_leave', 'absence'];
+  // 有給の半休: 残りの半日は出勤として記録する
+  const HALF_LEAVE_TIME = { paid_leave_am: '13:00〜17:00', paid_leave_pm: '8:00〜12:00' };
 
   function updateClockCaption() {
     const caption = document.getElementById('clock-in-caption');
@@ -192,12 +194,18 @@
     if (LEAVE_TYPES.includes(type)) {
       caption.textContent = `今日を「${TYPE_LABEL[type]}」として記録します（現場の選択は不要）`;
       if (btn && !btn.disabled) btn.textContent = `${TYPE_LABEL[type]}を記録する`;
+    } else if (HALF_LEAVE_TIME[type]) {
+      caption.textContent = `${site ? site + '　' : ''}有給の${TYPE_LABEL[type]}　${HALF_LEAVE_TIME[type]} を出勤（休憩なし）として登録されます`;
+      if (btn && !btn.disabled && /を記録する$/.test(btn.textContent)) btn.textContent = '出勤を記録する';
     } else {
       caption.textContent = `${site ? site + '　' : ''}${TYPE_LABEL[type] || ''}　8:00〜17:00（${breakText}）で登録されます`;
       if (btn && !btn.disabled && /を記録する$/.test(btn.textContent)) btn.textContent = '出勤を記録する';
     }
     const siteCard = document.getElementById('site-field');
     if (siteCard) siteCard.classList.toggle('ui-muted', LEAVE_TYPES.includes(type));
+    // 半休と休暇は休憩なしで登録するので、休憩の欄を隠す
+    const breakField = document.getElementById('break-minutes')?.closest('.ui-field');
+    if (breakField) breakField.classList.toggle('ui-hidden', LEAVE_TYPES.includes(type) || !!HALF_LEAVE_TIME[type]);
   }
 
   function syncSiteChips() {
@@ -276,19 +284,21 @@
   }
 
   // ---------- パスワードの表示／非表示 ----------
-  function bindPasswordToggles(root) {
-    (root || document).querySelectorAll('.ui-pw-toggle[data-for]').forEach((btn) => {
-      if (btn.dataset.uiBound) return;
-      btn.dataset.uiBound = '1';
-      btn.addEventListener('click', () => {
-        const input = document.getElementById(btn.dataset.for);
-        if (!input) return;
-        const show = input.type === 'password';
-        input.type = show ? 'text' : 'password';
-        btn.setAttribute('aria-pressed', show ? 'true' : 'false');
-        btn.setAttribute('aria-label', show ? 'パスワードを隠す' : 'パスワードを表示');
-        btn.classList.toggle('is-on', show);
-      });
+  // login.js がログインフォームを複製して差し替えるため、ボタンに直接付けず document で受ける
+  let pwToggleBound = false;
+  function bindPasswordToggles() {
+    if (pwToggleBound) return;
+    pwToggleBound = true;
+    document.addEventListener('click', (e) => {
+      const btn = e.target.closest && e.target.closest('.ui-pw-toggle[data-for]');
+      if (!btn) return;
+      const input = document.getElementById(btn.dataset.for);
+      if (!input) return;
+      const show = input.type === 'password';
+      input.type = show ? 'text' : 'password';
+      btn.setAttribute('aria-pressed', show ? 'true' : 'false');
+      btn.setAttribute('aria-label', show ? 'パスワードを隠す' : 'パスワードを表示');
+      btn.classList.toggle('is-on', show);
     });
   }
 

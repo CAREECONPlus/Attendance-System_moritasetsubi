@@ -921,9 +921,18 @@ const WORK_TYPE_LABELS = {
     night_only: '夜間のみ',
     through_night: '通し夜間',
     paid_leave: '有給休暇',
+    paid_leave_am: '午前半休',
+    paid_leave_pm: '午後半休',
     compensatory_leave: '代休',
     absence: '欠勤'
 };
+
+// 有給の半休。残りの半日は出勤として、時刻と現場を一緒に記録する（休憩なし・実働4時間）
+const HALF_LEAVE_TYPES = {
+    paid_leave_am: { label: '午前半休', startTime: '13:00:00', endTime: '17:00:00' },
+    paid_leave_pm: { label: '午後半休', startTime: '08:00:00', endTime: '12:00:00' }
+};
+window.HALF_LEAVE_TYPES = HALF_LEAVE_TYPES;
 
 // 打刻画面で選ばれている勤務の種類（#work-type。無ければ旧チェックボックスから判定）
 function getSelectedWorkType() {
@@ -1011,6 +1020,7 @@ async function handleClockIn() {
         // 勤務の種類（選択ボタン → 隠し input #work-type。旧チェックボックスにも対応）
         const workType = getSelectedWorkType();
         const isLeaveType = ['paid_leave', 'compensatory_leave', 'absence'].includes(workType);
+        const halfLeave = HALF_LEAVE_TYPES[workType] || null;
 
         // 現場選択チェック（有給休暇・代休・欠勤は現場不要）
         const siteName = isLeaveType ? ((document.getElementById('site-name')?.value || '').trim()) : getSiteNameFromSelection();
@@ -1034,10 +1044,10 @@ async function handleClockIn() {
         const isHolidayWork = workType === 'holiday_work';
         const isNightWork = workType === 'night_only' || workType === 'through_night';
 
-        // デフォルト時刻: 8:00-17:00（実働8時間、休憩1時間）。休暇系は時刻なし
-        const defaultStartTime = isLeaveType ? null : '08:00:00';
-        const defaultEndTime = isLeaveType ? null : '17:00:00';
-        const workingMinutes = isLeaveType ? 0 : 480; // 8時間
+        // デフォルト時刻: 8:00-17:00（実働8時間、休憩1時間）。休暇系は時刻なし。半休は残りの半日（実働4時間、休憩なし）
+        const defaultStartTime = isLeaveType ? null : (halfLeave ? halfLeave.startTime : '08:00:00');
+        const defaultEndTime = isLeaveType ? null : (halfLeave ? halfLeave.endTime : '17:00:00');
+        const workingMinutes = isLeaveType ? 0 : (halfLeave ? 240 : 480);
         const overtimeMinutes = 0;
 
         // 勤務タイプを判定
@@ -1052,7 +1062,7 @@ async function handleClockIn() {
         } else if (workType === 'through_night') {
             nightWorkType = 'through_night';
             specialWorkType = 'through_night';
-        } else if (isLeaveType) {
+        } else if (isLeaveType || halfLeave) {
             specialWorkType = workType;
         }
 
@@ -1063,7 +1073,7 @@ async function handleClockIn() {
             siteName: siteName,
             startTime: defaultStartTime,
             endTime: defaultEndTime,
-            breakMinutes: isLeaveType ? 0 : breakMinutes,
+            breakMinutes: (isLeaveType || halfLeave) ? 0 : breakMinutes,
             workingMinutes: workingMinutes,
             overtimeMinutes: overtimeMinutes,
             status: 'completed', // 即座に完了状態
@@ -1439,9 +1449,11 @@ function updateStatusDisplay(status, attendanceData, breakData = null) {
                 const leaveLabel = ['paid_leave', 'compensatory_leave', 'absence'].includes(attendanceData.specialWorkType)
                     ? ({ paid_leave: '有給休暇', compensatory_leave: '代休', absence: '欠勤' })[attendanceData.specialWorkType]
                     : null;
+                const halfLabel = HALF_LEAVE_TYPES[attendanceData.specialWorkType]?.label;
+                const timeRange = `${(attendanceData.startTime || '').substring(0, 5)}〜${(attendanceData.endTime || '').substring(0, 5)}`;
                 const timeText = leaveLabel
                     ? leaveLabel
-                    : `${(attendanceData.startTime || '').substring(0, 5)}〜${(attendanceData.endTime || '').substring(0, 5)}`;
+                    : (halfLabel ? `${halfLabel}　${timeRange}` : timeRange);
                 statusHtml = `
                     <div class="status-completed">
                         <p>今日の記録</p>
@@ -2848,6 +2860,9 @@ function renderAttendanceRecord(recordId, data) {
     if (data.specialWorkType === 'paid_leave') {
         workTypeLabel = '有給';
         workTypeClass = 'type-leave';
+    } else if (HALF_LEAVE_TYPES[data.specialWorkType]) {
+        workTypeLabel = HALF_LEAVE_TYPES[data.specialWorkType].label;
+        workTypeClass = 'type-leave';
     } else if (data.specialWorkType === 'compensatory_leave') {
         workTypeLabel = '代休';
         workTypeClass = 'type-leave';
@@ -2926,6 +2941,8 @@ async function openEmployeeAttendanceModal(recordId) {
         let workType = 'normal';
         if (data.specialWorkType === 'paid_leave') {
             workType = 'paid_leave';
+        } else if (HALF_LEAVE_TYPES[data.specialWorkType]) {
+            workType = data.specialWorkType;
         } else if (data.specialWorkType === 'compensatory_leave') {
             workType = 'compensatory_leave';
         } else if (data.specialWorkType === 'absence') {
@@ -3201,7 +3218,9 @@ async function saveEmployeeAttendance() {
             // 出勤系
             const startTime = document.getElementById('emp-start-time').value + ':00';
             const endTime = document.getElementById('emp-end-time').value + ':00';
-            const breakMinutes = parseInt(document.getElementById('emp-break-minutes').value) || 60;
+            // 「休憩なし」(0) を 60 分に置き換えない
+            const breakValue = parseInt(document.getElementById('emp-break-minutes').value, 10);
+            const breakMinutes = Number.isNaN(breakValue) ? 60 : breakValue;
             const manualOvertime = document.getElementById('emp-overtime-minutes').value;
 
             // 実働時間計算
@@ -3239,6 +3258,11 @@ async function saveEmployeeAttendance() {
                 updateData.isNightWork = true;
                 updateData.nightWorkType = 'through_night';
                 updateData.specialWorkType = 'through_night';
+            } else if (HALF_LEAVE_TYPES[workType]) {
+                updateData.isHolidayWork = false;
+                updateData.isNightWork = false;
+                updateData.nightWorkType = 'none';
+                updateData.specialWorkType = workType;
             } else {
                 updateData.isHolidayWork = false;
                 updateData.isNightWork = false;
@@ -3347,6 +3371,14 @@ document.addEventListener('DOMContentLoaded', () => {
     // 勤務タイプ変更時の処理
     document.querySelectorAll('input[name="emp-work-type"]').forEach(radio => {
         radio.addEventListener('change', () => {
+            const half = HALF_LEAVE_TYPES[radio.value];
+            if (radio.checked && half) {
+                const set = (id, v) => { const el = document.getElementById(id); if (el) el.value = v; };
+                set('emp-start-time', half.startTime.substring(0, 5));
+                set('emp-end-time', half.endTime.substring(0, 5));
+                set('emp-break-minutes', '0');
+                set('emp-overtime-minutes', '');
+            }
             toggleEmployeeTimeInputs();
             updateEmployeeCalculationPreview();
         });
