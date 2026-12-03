@@ -5813,31 +5813,35 @@ async function loadSiteManagementList() {
         // 現場の使用状況を取得
         const siteUsageStats = await getSiteUsageStats(tenantId);
         
-        const siteRows = sites.map(site => {
-            const usage = siteUsageStats[site.name] || { count: 0, lastUsed: null };
-            const statusBadge = site.active ? 
-                '<span class="status-badge status-active">有効</span>' : 
-                '<span class="status-badge status-inactive">無効</span>';
-            
-            const usageText = usage.count > 0 ? 
-                `${usage.count}回使用` : 
-                '未使用';
-            
+        const fmtDate = (d) => (d && !isNaN(d)) ? `${d.getFullYear()}/${d.getMonth() + 1}/${d.getDate()}` : '—';
+        // 使っている現場を先に、それぞれ最後に使った日が新しい順
+        const rowsData = sites.map(site => ({ site, usage: siteUsageStats[site.name] || { count: 0, lastUsed: null } }))
+            .sort((a, b) => (Number(!!b.site.active) - Number(!!a.site.active))
+                || ((b.usage.lastUsed ? b.usage.lastUsed.getTime() : 0) - (a.usage.lastUsed ? a.usage.lastUsed.getTime() : 0))
+                || a.site.name.localeCompare(b.site.name, 'ja'));
+
+        const siteRows = rowsData.map(({ site, usage }) => {
+            // 呼び名は従業員の現場画面（「終わった現場」「また使う」）とそろえる
+            const state = site.active
+                ? '<span class="ui-site-state is-on">使用中</span>'
+                : '<span class="ui-site-state is-off">終了</span>';
+            const toggleLabel = site.active ? '終わった現場に移す' : 'また使う';
+
             return `
-                <tr>
+                <tr class="${site.active ? '' : 'is-ended'}">
                     <td class="site-name">${escapeHtml(site.name)}</td>
-                    <td class="site-address">${escapeHtml(site.address || '未設定')}</td>
-                    <td class="site-created">${site.createdAt ? new Date(site.createdAt.toDate()).toLocaleDateString('ja-JP') : '不明'}</td>
-                    <td class="site-status">${statusBadge}</td>
-                    <td class="site-usage">${usageText}</td>
+                    <td class="site-address">${site.address ? escapeHtml(site.address) : '<span class="ui-muted-text">—</span>'}</td>
+                    <td class="site-state-cell">${state}</td>
+                    <td class="site-last-used">${fmtDate(usage.lastUsed)}</td>
+                    <td class="site-usage-count">${usage.count > 0 ? `${usage.count}回` : '<span class="ui-muted-text">未使用</span>'}</td>
                     <td class="site-actions">
                         <button class="btn btn-secondary btn-small" onclick="editSite('${site.id}')">編集</button>
-                        <button class="btn btn-danger btn-small" onclick="toggleSiteStatus('${site.id}', ${!site.active})">${site.active ? '無効化' : '有効化'}</button>
+                        <button class="btn btn-secondary btn-small ${site.active ? '' : 'ui-btn-restore'}" onclick="toggleSiteStatus('${site.id}', ${!site.active})">${toggleLabel}</button>
                     </td>
                 </tr>
             `;
         }).join('');
-        
+
         siteListData.innerHTML = siteRows;
         
     } catch (error) {
@@ -5953,9 +5957,13 @@ async function toggleSiteStatus(siteId, newStatus) {
             return;
         }
         
-        const action = newStatus ? '有効化' : '無効化';
-        if (!confirm(`現場「${site.name}」を${action}しますか？`)) {
-            return;
+        // 終わった現場に移すときだけ確認する（従業員の現場画面と同じ文言）
+        if (!newStatus) {
+            const message = `「${site.name}」を打刻の候補から外します。\nこれまでの記録はそのまま残り、「また使う」で戻せます。`;
+            const ok = window.UI && UI.confirm
+                ? await UI.confirm({ title: '終わった現場に移す', message, confirmText: '移す' })
+                : confirm(message);
+            if (!ok) return;
         }
         
         // 現場データを更新
@@ -5973,7 +5981,8 @@ async function toggleSiteStatus(siteId, newStatus) {
         // 現場一覧を更新
         await loadSiteManagementList();
         
-        alert(`現場を${action}しました`);
+        const done = newStatus ? `「${site.name}」をまた使えるようにしました` : `「${site.name}」を終わった現場に移しました`;
+        if (window.UI && UI.toast) UI.toast(done, 'success'); else alert(done);
         
     } catch (error) {
         console.error('現場ステータス更新エラー:', error);
