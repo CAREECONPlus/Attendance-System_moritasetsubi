@@ -920,7 +920,9 @@ button, input, select, textarea, optgroup, table, th, td, label { font-family: i
 
 /* ---------- 検索つきの選択パネル（ui-select.js。元の <select> は隠して値だけ使う） ---------- */
 .ui-dd-native { display: none !important; }
-.ui-dd { position: relative; min-width: 260px; }
+.ui-dd { position: relative; width: 100%; min-width: 0; }
+@media (min-width: 901px) { #admin-page .site-filter:has(.ui-dd) { flex: 0 1 300px; } } /* 現場名が長いので日付・従業員より広く */
+@media (max-width: 900px) { #admin-page .date-filter, #admin-page .month-filter, #admin-page .employee-filter, #admin-page .site-filter { flex: none; } } /* 縦並びのとき高さに効かないように */
 .ui-dd-btn { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; min-height: 42px; padding: 0 12px; border: 1px solid var(--line-strong); border-radius: var(--r-ctl); background: var(--surface); color: var(--ink); font: inherit; font-size: 14px; text-align: left; cursor: pointer; transition: border-color 150ms ease-out; }
 .ui-dd-btn:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
 .ui-dd-btn[aria-expanded="true"] { border-color: var(--primary); }
