@@ -1046,7 +1046,12 @@ async function loadEmployeeFilterList() {
  */
 async function loadSiteFilterList() {
     try {
+        const tenantId = getCurrentTenantId();
         const querySnapshot = await getAttendanceCollection().get();
+
+        // 「終わった現場」に移された現場（現場画面と同じく active でないもの）
+        const managedSites = tenantId ? await getTenantSites(tenantId) : [];
+        const endedNames = new Set(managedSites.filter(site => !site.active).map(site => site.name));
 
         // 現場ごとに最後に使った日（勤怠記録の日付のうち最も新しいもの）
         const lastUsed = new Map();
@@ -1069,31 +1074,17 @@ async function loadSiteFilterList() {
         // 既存の選択肢を消す（先頭の「全ての現場」は残す）
         Array.from(select.children).slice(1).forEach(el => el.remove());
 
-        // 直近2か月に使った現場は新しく使った順、それ以前はアイウエオ順に分ける
-        const cutoffDate = new Date();
-        cutoffDate.setMonth(cutoffDate.getMonth() - 2);
-        const cutoff = `${cutoffDate.getFullYear()}-${String(cutoffDate.getMonth() + 1).padStart(2, '0')}-${String(cutoffDate.getDate()).padStart(2, '0')}`;
-
-        const names = Array.from(lastUsed.keys());
-        const recent = names.filter(name => lastUsed.get(name) >= cutoff)
+        // 最後に使った日が新しい順（同じ日はアイウエオ順）
+        const names = Array.from(lastUsed.keys())
             .sort((a, b) => lastUsed.get(b).localeCompare(lastUsed.get(a)) || a.localeCompare(b, 'ja'));
-        const older = names.filter(name => lastUsed.get(name) < cutoff)
-            .sort((a, b) => a.localeCompare(b, 'ja'));
-
-        const addGroup = (label, list) => {
-            if (!list.length) return;
-            const group = document.createElement('optgroup');
-            group.label = label;
-            list.forEach(name => {
-                const option = document.createElement('option');
-                option.value = name;
-                option.textContent = name;
-                group.appendChild(option);
-            });
-            select.appendChild(group);
-        };
-        addGroup('直近2か月に使った現場（新しい順）', recent);
-        addGroup('それ以前の現場（アイウエオ順）', older);
+        names.forEach(name => {
+            const option = document.createElement('option');
+            option.value = name;
+            option.textContent = name;
+            option.dataset.lastUsed = lastUsed.get(name); // 選択パネル（ui-select.js）で最後に使った日を出す
+            if (endedNames.has(name)) option.dataset.ended = '1'; // 選択パネルでは下にたたむ
+            select.appendChild(option);
+        });
 
         if (selected && lastUsed.has(selected)) select.value = selected;
 
